@@ -2,8 +2,8 @@ class CurlMacos < Formula
   desc "Get a file from an HTTP, HTTPS or FTP server"
   homepage "https://curl.se"
   url "https://github.com/autobrew/libcurl.git",
-      revision: "f2ba0d0b1bf03644d680e1d5c451b6ba39d6ecc7"
-  version "8.14.20261014"
+      revision: "dbbad420e3ca70ec5ed041925d356d676ea160c8"
+  version "8.14.20261209"
   license "curl"
   head "https://github.com/curl/curl.git", branch: "master"
 
