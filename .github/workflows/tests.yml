@@ -25,9 +25,16 @@ jobs:
       # HOMEBREW_CORE_GIT_REMOTE set, brew only treats homebrew/core as trusted
       # while the checkout origin matches that remote, and `brew trust
       # homebrew/core` refuses to record official taps.
+      # Newer runner images no longer ship a homebrew/core checkout, so clone
+      # the snapshot when it is missing.
       - name: Reset homebrew-core to sonoma snapshot
         run: |
-          cd "$(brew --repo homebrew/core)"
+          core="$(brew --repo homebrew/core)"
+          if [ ! -d "$core/.git" ]; then
+            rm -rf "$core"
+            git clone --branch main "$HOMEBREW_CORE_GIT_REMOTE" "$core"
+          fi
+          cd "$core"
           git remote set-url origin "$HOMEBREW_CORE_GIT_REMOTE"
           git clean -fxd
           git fetch origin main
