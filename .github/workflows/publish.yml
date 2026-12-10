@@ -1,13 +1,19 @@
 name: brew pr-pull
 
+# GitHub blocks `pull_request_target` on public repositories by default since
+# December 2026, so (like upstream `brew tap-new`) this is triggered manually:
+#   gh workflow run publish.yml -f pull_request=<number>
 on:
-  pull_request_target:
-    types:
-      - labeled
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Pull request number
+        required: true
+      head_sha:
+        description: Expected pull request head commit SHA (optional)
 
 jobs:
   pr-pull:
-    if: contains(github.event.pull_request.labels.*.name, 'pr-pull')
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -27,8 +33,14 @@ jobs:
       - name: Pull bottles
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PULL_REQUEST: ${{ github.event.pull_request.number }}
-        run: brew pr-pull --debug --tap="$GITHUB_REPOSITORY" "$PULL_REQUEST"
+          HEAD_SHA: ${{ inputs.head_sha }}
+          PULL_REQUEST: ${{ inputs.pull_request }}
+        run: |
+          if [[ -n "$HEAD_SHA" ]]; then
+            brew pr-pull --debug --tap="$GITHUB_REPOSITORY" --head-sha="$HEAD_SHA" "$PULL_REQUEST"
+          else
+            brew pr-pull --debug --tap="$GITHUB_REPOSITORY" "$PULL_REQUEST"
+          fi
 
       - name: Push commits
         uses: Homebrew/actions/git-try-push@main
@@ -36,7 +48,12 @@ jobs:
           branch: main
 
       - name: Delete branch
-        if: github.event.pull_request.head.repo.fork == false
         env:
-          BRANCH: ${{ github.event.pull_request.head.ref }}
-        run: git push --delete origin "$BRANCH"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PULL_REQUEST: ${{ inputs.pull_request }}
+        run: |
+          read -r fork branch < <(gh pr view "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" \
+            --json isCrossRepository,headRefName --jq '"\(.isCrossRepository) \(.headRefName)"')
+          if [[ "$fork" == "false" ]]; then
+            git push --delete origin "$branch"
+          fi
