@@ -31,8 +31,7 @@ jobs:
         run: |
           core="$(brew --repo homebrew/core)"
           if [ ! -d "$core/.git" ]; then
-            rm -rf "$core"
-            git clone --branch main "$HOMEBREW_CORE_GIT_REMOTE" "$core"
+            brew tap --force homebrew/core
           fi
           cd "$core"
           git remote set-url origin "$HOMEBREW_CORE_GIT_REMOTE"
