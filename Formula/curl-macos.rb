@@ -13,9 +13,9 @@ class CurlMacos < Formula
   end
 
   bottle do
-    root_url "https://github.com/autobrew/homebrew-cran/releases/download/curl-macos-8.14.20261014"
-    sha256 cellar: :any, arm64_sonoma: "b29523f591b7815b2d525a429e38443ffef04a7bb7e3c8370194ac33d1c5665a"
-    sha256 cellar: :any, sonoma:       "fc452c4e46e9fef4a75738d89923df0be017588dedbbd9047060cc7660731bc5"
+    root_url "https://github.com/autobrew/homebrew-cran/releases/download/curl-macos-8.14.20261209"
+    sha256 cellar: :any, arm64_sonoma: "b450e63f1cf56b8801db418a9f915e8ce4328b4712a8d052614949cdf26db6ab"
+    sha256 cellar: :any, sonoma:       "955648406b11c67441d04a1e253d1f277e167a57b595349add53a0020e580159"
   end
 
   keg_only "it conflicts with `curl`"
