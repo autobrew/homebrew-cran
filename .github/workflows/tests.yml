@@ -26,17 +26,18 @@ jobs:
       # while the checkout origin matches that remote, and `brew trust
       # homebrew/core` refuses to record official taps.
       # Newer runner images no longer ship a homebrew/core checkout, so clone
-      # the snapshot when it is missing.
+      # the snapshot when it is missing. Shallow is fine: brew only reads the
+      # working tree of core (`brew tap` would do a full 1.2GB clone).
       - name: Reset homebrew-core to sonoma snapshot
         run: |
           core="$(brew --repo homebrew/core)"
           if [ ! -d "$core/.git" ]; then
-            brew tap --force homebrew/core
+            git clone --depth=1 --branch main "$HOMEBREW_CORE_GIT_REMOTE" "$core"
           fi
           cd "$core"
           git remote set-url origin "$HOMEBREW_CORE_GIT_REMOTE"
           git clean -fxd
-          git fetch origin main
+          git fetch --depth=1 origin main
           git reset --hard origin/main
 
       - name: Install MacOS SDK
